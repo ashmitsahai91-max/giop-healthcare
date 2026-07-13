@@ -1,0 +1,31 @@
+kind = "slides"
+previewPath = "/care-network/"
+title = "Care Network — GIOP Healthcare"
+version = "1.0.0"
+id = "artifacts/care-network"
+router = "path"
+
+[[integratedSkills]]
+name = "slides"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/care-network/" ]
+localPort = 22954
+
+[services.development]
+run = "pnpm --filter @workspace/care-network run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/care-network", "run", "build" ]
+publicDir = "artifacts/care-network/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22954"
+BASE_PATH = "/care-network/"

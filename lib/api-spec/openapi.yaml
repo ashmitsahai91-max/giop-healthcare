@@ -1,0 +1,2185 @@
+openapi: 3.1.0
+info:
+  title: Api
+  version: 0.1.0
+  description: GIOP Healthcare API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: auth
+    description: Authentication operations
+  - name: patient
+    description: Patient portal operations
+  - name: doctor
+    description: Doctor portal operations
+  - name: hospital
+    description: Hospital portal operations
+
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterInput"
+      responses:
+        "201":
+          description: Registered successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          description: Email already registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login with email and password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current authenticated user
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  # ── Patient ─────────────────────────────────────────────────────────────────
+
+  /patient/profile:
+    get:
+      operationId: getPatientProfile
+      tags: [patient]
+      summary: Get patient profile
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Patient profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PatientProfile"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    put:
+      operationId: updatePatientProfile
+      tags: [patient]
+      summary: Update patient profile
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PatientProfileInput"
+      responses:
+        "200":
+          description: Updated profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PatientProfile"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /patient/appointments:
+    get:
+      operationId: listAppointments
+      tags: [patient]
+      summary: List patient appointments
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: status
+          in: query
+          schema:
+            $ref: "#/components/schemas/AppointmentStatus"
+      responses:
+        "200":
+          description: List of appointments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Appointment"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    post:
+      operationId: bookAppointment
+      tags: [patient]
+      summary: Book a new appointment
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AppointmentInput"
+      responses:
+        "201":
+          description: Appointment booked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Appointment"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /patient/appointments/{id}:
+    delete:
+      operationId: cancelAppointment
+      tags: [patient]
+      summary: Cancel an appointment
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Cancelled
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Appointment"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /patient/prescriptions:
+    get:
+      operationId: listPrescriptions
+      tags: [patient]
+      summary: List patient prescriptions
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: List of prescriptions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Prescription"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /patient/lab-reports:
+    get:
+      operationId: listLabReports
+      tags: [patient]
+      summary: List patient lab reports
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: List of lab reports
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LabReport"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /patient/medical-history:
+    get:
+      operationId: listMedicalHistory
+      tags: [patient]
+      summary: List patient medical history
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: List of medical records
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MedicalRecord"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /patient/notifications:
+    get:
+      operationId: listNotifications
+      tags: [patient]
+      summary: List patient notifications
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: List of notifications
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Notification"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /patient/notifications/read-all:
+    patch:
+      operationId: markAllNotificationsRead
+      tags: [patient]
+      summary: Mark all notifications as read
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: All marked as read
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [updated]
+                properties:
+                  updated:
+                    type: integer
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /patient/notifications/{id}/read:
+    patch:
+      operationId: markNotificationRead
+      tags: [patient]
+      summary: Mark a notification as read
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Notification marked as read
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Notification"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /patient/sos:
+    post:
+      operationId: triggerSOS
+      tags: [patient]
+      summary: Trigger emergency SOS
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SOSInput"
+      responses:
+        "201":
+          description: SOS triggered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SOSEvent"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  # ── Doctor ──────────────────────────────────────────────────────────────────
+
+  /doctor/profile:
+    get:
+      operationId: getDoctorProfile
+      tags: [doctor]
+      summary: Get doctor profile
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Doctor profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DoctorProfile"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    put:
+      operationId: updateDoctorProfile
+      tags: [doctor]
+      summary: Update doctor profile
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DoctorProfileInput"
+      responses:
+        "200":
+          description: Updated profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DoctorProfile"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /doctor/appointments:
+    get:
+      operationId: listDoctorAppointments
+      tags: [doctor]
+      summary: List doctor appointments
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: status
+          in: query
+          schema:
+            $ref: "#/components/schemas/AppointmentStatus"
+        - name: date
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of doctor appointments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DoctorAppointment"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /doctor/appointments/{id}/status:
+    put:
+      operationId: updateAppointmentStatus
+      tags: [doctor]
+      summary: Update appointment status
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateAppointmentStatusInput"
+      responses:
+        "200":
+          description: Appointment updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DoctorAppointment"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /doctor/patients:
+    get:
+      operationId: searchPatients
+      tags: [doctor]
+      summary: Search patients by name or ID
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of patients
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PatientSummary"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /doctor/patients/{id}:
+    get:
+      operationId: getPatientFullRecord
+      tags: [doctor]
+      summary: Get patient complete medical record
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Full patient medical record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PatientFullRecord"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /doctor/prescriptions:
+    post:
+      operationId: createDoctorPrescription
+      tags: [doctor]
+      summary: Create prescription for a patient
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DoctorPrescriptionInput"
+      responses:
+        "201":
+          description: Prescription created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Prescription"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /doctor/lab-tests:
+    post:
+      operationId: orderLabTest
+      tags: [doctor]
+      summary: Order a lab test for a patient
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DoctorLabTestInput"
+      responses:
+        "201":
+          description: Lab test ordered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LabReport"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /doctor/referrals:
+    get:
+      operationId: listDoctorReferrals
+      tags: [doctor]
+      summary: List referrals made by this doctor
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: List of referrals
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Referral"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    post:
+      operationId: createReferral
+      tags: [doctor]
+      summary: Create a patient referral
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReferralInput"
+      responses:
+        "201":
+          description: Referral created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Referral"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /doctor/notifications:
+    get:
+      operationId: listDoctorNotifications
+      tags: [doctor]
+      summary: List doctor notifications
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: List of notifications
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Notification"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /doctor/notifications/read-all:
+    patch:
+      operationId: markAllDoctorNotificationsRead
+      tags: [doctor]
+      summary: Mark all doctor notifications as read
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: All marked as read
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [updated]
+                properties:
+                  updated:
+                    type: integer
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /doctor/notifications/{id}/read:
+    patch:
+      operationId: markDoctorNotificationRead
+      tags: [doctor]
+      summary: Mark a doctor notification as read
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Notification marked as read
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Notification"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  # ── Hospital ─────────────────────────────────────────────────────────────────
+
+  /hospital/profile:
+    get:
+      operationId: getHospitalProfile
+      tags: [hospital]
+      summary: Get hospital profile
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Hospital profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HospitalProfile"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    put:
+      operationId: updateHospitalProfile
+      tags: [hospital]
+      summary: Update hospital profile
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HospitalProfileInput"
+      responses:
+        "200":
+          description: Updated hospital profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HospitalProfile"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /hospital/departments:
+    get:
+      operationId: listDepartments
+      tags: [hospital]
+      summary: List hospital departments
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: List of departments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Department"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    post:
+      operationId: createDepartment
+      tags: [hospital]
+      summary: Create a department
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DepartmentInput"
+      responses:
+        "201":
+          description: Department created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Department"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /hospital/departments/{id}:
+    put:
+      operationId: updateDepartment
+      tags: [hospital]
+      summary: Update a department
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DepartmentInput"
+      responses:
+        "200":
+          description: Department updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Department"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      operationId: deleteDepartment
+      tags: [hospital]
+      summary: Deactivate a department
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Department deactivated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Department"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /hospital/doctors:
+    get:
+      operationId: listHospitalDoctors
+      tags: [hospital]
+      summary: List doctors at this hospital
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: List of hospital doctors
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/HospitalDoctor"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    post:
+      operationId: assignDoctorToHospital
+      tags: [hospital]
+      summary: Assign a doctor to this hospital
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssignDoctorInput"
+      responses:
+        "201":
+          description: Doctor assigned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HospitalDoctor"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /hospital/doctors/{id}:
+    delete:
+      operationId: removeHospitalDoctor
+      tags: [hospital]
+      summary: Remove a doctor from this hospital
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Doctor removed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HospitalDoctor"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /hospital/admissions:
+    get:
+      operationId: listAdmissions
+      tags: [hospital]
+      summary: List patient admissions
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: status
+          in: query
+          schema:
+            $ref: "#/components/schemas/AdmissionStatus"
+      responses:
+        "200":
+          description: List of admissions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PatientAdmission"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    post:
+      operationId: admitPatient
+      tags: [hospital]
+      summary: Admit a patient
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdmitPatientInput"
+      responses:
+        "201":
+          description: Patient admitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PatientAdmission"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /hospital/admissions/{id}:
+    put:
+      operationId: updateAdmission
+      tags: [hospital]
+      summary: Update admission (discharge, assign doctor, update notes)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateAdmissionInput"
+      responses:
+        "200":
+          description: Admission updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PatientAdmission"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /hospital/beds:
+    get:
+      operationId: listHospitalBeds
+      tags: [hospital]
+      summary: List bed availability by ward type
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: List of bed records
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/HospitalBed"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /hospital/beds/{wardType}:
+    put:
+      operationId: updateHospitalBeds
+      tags: [hospital]
+      summary: Update bed availability for a ward type
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: wardType
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/WardType"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateBedInput"
+      responses:
+        "200":
+          description: Bed record updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HospitalBed"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /hospital/emergency:
+    get:
+      operationId: listEmergencyIntakes
+      tags: [hospital]
+      summary: List emergency intake records
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: status
+          in: query
+          schema:
+            $ref: "#/components/schemas/EmergencyStatus"
+      responses:
+        "200":
+          description: List of emergency intakes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/EmergencyIntake"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    post:
+      operationId: createEmergencyIntake
+      tags: [hospital]
+      summary: Register emergency patient intake
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EmergencyIntakeInput"
+      responses:
+        "201":
+          description: Emergency intake created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmergencyIntake"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /hospital/emergency/{id}:
+    put:
+      operationId: updateEmergencyIntake
+      tags: [hospital]
+      summary: Update emergency intake status
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateEmergencyStatusInput"
+      responses:
+        "200":
+          description: Emergency intake updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmergencyIntake"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /hospital/appointments:
+    get:
+      operationId: listHospitalAppointments
+      tags: [hospital]
+      summary: List all appointments at this hospital
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: status
+          in: query
+          schema:
+            $ref: "#/components/schemas/AppointmentStatus"
+        - name: date
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of appointments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/HospitalAppointment"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /hospital/analytics:
+    get:
+      operationId: getHospitalAnalytics
+      tags: [hospital]
+      summary: Get hospital analytics and statistics
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Hospital analytics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HospitalAnalytics"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /hospital/notifications:
+    get:
+      operationId: listHospitalNotifications
+      tags: [hospital]
+      summary: List hospital notifications
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: List of notifications
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Notification"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /hospital/notifications/read-all:
+    patch:
+      operationId: markAllHospitalNotificationsRead
+      tags: [hospital]
+      summary: Mark all hospital notifications as read
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: All marked as read
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [updated]
+                properties:
+                  updated:
+                    type: integer
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /hospital/notifications/{id}/read:
+    patch:
+      operationId: markHospitalNotificationRead
+      tags: [hospital]
+      summary: Mark a hospital notification as read
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Notification marked as read
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Notification"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  responses:
+    Unauthorized:
+      description: Unauthorized
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    BadRequest:
+      description: Bad request
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    NotFound:
+      description: Not found
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required: [status]
+
+    Role:
+      type: string
+      enum: [patient, doctor, hospital, lab, pharmacy, ambulance, admin]
+
+    User:
+      type: object
+      required: [id, name, email, role, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        role:
+          $ref: "#/components/schemas/Role"
+        createdAt:
+          type: string
+
+    AuthResponse:
+      type: object
+      required: [token, user]
+      properties:
+        token:
+          type: string
+        user:
+          $ref: "#/components/schemas/User"
+
+    RegisterInput:
+      type: object
+      required: [name, email, password, role]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 8
+        role:
+          $ref: "#/components/schemas/Role"
+
+    LoginInput:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+
+    PatientProfile:
+      type: object
+      required: [id, userId, name, email]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+          nullable: true
+        dateOfBirth:
+          type: string
+          nullable: true
+        bloodType:
+          type: string
+          nullable: true
+        address:
+          type: string
+          nullable: true
+        allergies:
+          type: string
+          nullable: true
+        emergencyContactName:
+          type: string
+          nullable: true
+        emergencyContactPhone:
+          type: string
+          nullable: true
+
+    PatientProfileInput:
+      type: object
+      properties:
+        phone:
+          type: string
+        dateOfBirth:
+          type: string
+        bloodType:
+          type: string
+        address:
+          type: string
+        allergies:
+          type: string
+        emergencyContactName:
+          type: string
+        emergencyContactPhone:
+          type: string
+
+    AppointmentStatus:
+      type: string
+      enum: [pending, confirmed, cancelled, completed]
+
+    Appointment:
+      type: object
+      required: [id, patientId, doctorName, specialty, appointmentDate, appointmentTime, status, createdAt]
+      properties:
+        id:
+          type: integer
+        patientId:
+          type: integer
+        doctorId:
+          type: integer
+          nullable: true
+        doctorName:
+          type: string
+        specialty:
+          type: string
+        appointmentDate:
+          type: string
+        appointmentTime:
+          type: string
+        status:
+          $ref: "#/components/schemas/AppointmentStatus"
+        notes:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+
+    AppointmentInput:
+      type: object
+      required: [doctorName, specialty, appointmentDate, appointmentTime]
+      properties:
+        doctorName:
+          type: string
+          minLength: 1
+        specialty:
+          type: string
+          minLength: 1
+        appointmentDate:
+          type: string
+        appointmentTime:
+          type: string
+        notes:
+          type: string
+
+    PrescriptionStatus:
+      type: string
+      enum: [active, completed, cancelled]
+
+    Prescription:
+      type: object
+      required: [id, patientId, doctorName, medication, dosage, frequency, startDate, status, createdAt]
+      properties:
+        id:
+          type: integer
+        patientId:
+          type: integer
+        doctorId:
+          type: integer
+          nullable: true
+        doctorName:
+          type: string
+        medication:
+          type: string
+        dosage:
+          type: string
+        frequency:
+          type: string
+        startDate:
+          type: string
+        endDate:
+          type: string
+          nullable: true
+        status:
+          $ref: "#/components/schemas/PrescriptionStatus"
+        notes:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+
+    LabReportStatus:
+      type: string
+      enum: [pending, completed, cancelled]
+
+    LabReport:
+      type: object
+      required: [id, patientId, testName, orderedBy, reportDate, status, createdAt]
+      properties:
+        id:
+          type: integer
+        patientId:
+          type: integer
+        doctorId:
+          type: integer
+          nullable: true
+        testName:
+          type: string
+        orderedBy:
+          type: string
+        reportDate:
+          type: string
+        status:
+          $ref: "#/components/schemas/LabReportStatus"
+        result:
+          type: string
+          nullable: true
+        referenceRange:
+          type: string
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+
+    MedicalRecord:
+      type: object
+      required: [id, patientId, condition, diagnosisDate, status, createdAt]
+      properties:
+        id:
+          type: integer
+        patientId:
+          type: integer
+        doctorId:
+          type: integer
+          nullable: true
+        condition:
+          type: string
+        diagnosisDate:
+          type: string
+        treatment:
+          type: string
+          nullable: true
+        doctorName:
+          type: string
+          nullable: true
+        status:
+          type: string
+        notes:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+
+    Notification:
+      type: object
+      required: [id, userId, title, message, type, isRead, createdAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        title:
+          type: string
+        message:
+          type: string
+        type:
+          type: string
+        isRead:
+          type: boolean
+        createdAt:
+          type: string
+
+    SOSInput:
+      type: object
+      properties:
+        latitude:
+          type: string
+        longitude:
+          type: string
+        message:
+          type: string
+
+    SOSEvent:
+      type: object
+      required: [id, patientId, status, createdAt]
+      properties:
+        id:
+          type: integer
+        patientId:
+          type: integer
+        latitude:
+          type: string
+          nullable: true
+        longitude:
+          type: string
+          nullable: true
+        message:
+          type: string
+          nullable: true
+        status:
+          type: string
+        createdAt:
+          type: string
+
+    # ── Doctor schemas ──────────────────────────────────────────────────────────
+
+    DoctorProfile:
+      type: object
+      required: [id, userId, name, email]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        specialization:
+          type: string
+          nullable: true
+        qualifications:
+          type: string
+          nullable: true
+        licenseNumber:
+          type: string
+          nullable: true
+        hospitalName:
+          type: string
+          nullable: true
+        experienceYears:
+          type: integer
+          nullable: true
+        phone:
+          type: string
+          nullable: true
+        bio:
+          type: string
+          nullable: true
+        consultationFee:
+          type: string
+          nullable: true
+        available:
+          type: boolean
+
+    DoctorProfileInput:
+      type: object
+      properties:
+        specialization:
+          type: string
+        qualifications:
+          type: string
+        licenseNumber:
+          type: string
+        hospitalName:
+          type: string
+        experienceYears:
+          type: integer
+        phone:
+          type: string
+        bio:
+          type: string
+        consultationFee:
+          type: string
+        available:
+          type: boolean
+
+    DoctorAppointment:
+      type: object
+      required: [id, patientId, patientName, doctorName, specialty, appointmentDate, appointmentTime, status, createdAt]
+      properties:
+        id:
+          type: integer
+        patientId:
+          type: integer
+        patientName:
+          type: string
+        patientEmail:
+          type: string
+          nullable: true
+        patientPhone:
+          type: string
+          nullable: true
+        doctorId:
+          type: integer
+          nullable: true
+        doctorName:
+          type: string
+        specialty:
+          type: string
+        appointmentDate:
+          type: string
+        appointmentTime:
+          type: string
+        status:
+          $ref: "#/components/schemas/AppointmentStatus"
+        notes:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+
+    UpdateAppointmentStatusInput:
+      type: object
+      required: [status]
+      properties:
+        status:
+          $ref: "#/components/schemas/AppointmentStatus"
+        notes:
+          type: string
+
+    PatientSummary:
+      type: object
+      required: [id, name, email]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+          nullable: true
+        bloodType:
+          type: string
+          nullable: true
+        dateOfBirth:
+          type: string
+          nullable: true
+
+    PatientFullRecord:
+      type: object
+      required: [patient, appointments, prescriptions, labReports, medicalHistory]
+      properties:
+        patient:
+          $ref: "#/components/schemas/PatientSummary"
+        appointments:
+          type: array
+          items:
+            $ref: "#/components/schemas/Appointment"
+        prescriptions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Prescription"
+        labReports:
+          type: array
+          items:
+            $ref: "#/components/schemas/LabReport"
+        medicalHistory:
+          type: array
+          items:
+            $ref: "#/components/schemas/MedicalRecord"
+
+    DoctorPrescriptionInput:
+      type: object
+      required: [patientId, medication, dosage, frequency, startDate]
+      properties:
+        patientId:
+          type: integer
+        medication:
+          type: string
+          minLength: 1
+        dosage:
+          type: string
+          minLength: 1
+        frequency:
+          type: string
+          minLength: 1
+        startDate:
+          type: string
+        endDate:
+          type: string
+        notes:
+          type: string
+
+    DoctorLabTestInput:
+      type: object
+      required: [patientId, testName]
+      properties:
+        patientId:
+          type: integer
+        testName:
+          type: string
+          minLength: 1
+        notes:
+          type: string
+
+    ReferralStatus:
+      type: string
+      enum: [pending, accepted, completed, cancelled]
+
+    ReferralType:
+      type: string
+      enum: [doctor, hospital]
+
+    Referral:
+      type: object
+      required: [id, doctorId, patientId, patientName, referredToName, referralType, reason, status, createdAt]
+      properties:
+        id:
+          type: integer
+        doctorId:
+          type: integer
+        patientId:
+          type: integer
+        patientName:
+          type: string
+        referredToName:
+          type: string
+        referralType:
+          $ref: "#/components/schemas/ReferralType"
+        reason:
+          type: string
+        notes:
+          type: string
+          nullable: true
+        status:
+          $ref: "#/components/schemas/ReferralStatus"
+        createdAt:
+          type: string
+
+    ReferralInput:
+      type: object
+      required: [patientId, referredToName, referralType, reason]
+      properties:
+        patientId:
+          type: integer
+        referredToName:
+          type: string
+          minLength: 1
+        referralType:
+          $ref: "#/components/schemas/ReferralType"
+        reason:
+          type: string
+          minLength: 1
+        notes:
+          type: string
+
+    # ── Hospital schemas ────────────────────────────────────────────────────────
+
+    HospitalType:
+      type: string
+      enum: [general, specialty, clinic, teaching, community]
+
+    HospitalProfile:
+      type: object
+      required: [id, userId, name, type, totalBeds, icuBeds, active]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        name:
+          type: string
+        type:
+          $ref: "#/components/schemas/HospitalType"
+        address:
+          type: string
+          nullable: true
+        city:
+          type: string
+          nullable: true
+        state:
+          type: string
+          nullable: true
+        pincode:
+          type: string
+          nullable: true
+        phone:
+          type: string
+          nullable: true
+        emergencyContact:
+          type: string
+          nullable: true
+        website:
+          type: string
+          nullable: true
+        description:
+          type: string
+          nullable: true
+        totalBeds:
+          type: integer
+        icuBeds:
+          type: integer
+        active:
+          type: boolean
+
+    HospitalProfileInput:
+      type: object
+      properties:
+        name:
+          type: string
+        type:
+          $ref: "#/components/schemas/HospitalType"
+        address:
+          type: string
+        city:
+          type: string
+        state:
+          type: string
+        pincode:
+          type: string
+        phone:
+          type: string
+        emergencyContact:
+          type: string
+        website:
+          type: string
+        description:
+          type: string
+        totalBeds:
+          type: integer
+        icuBeds:
+          type: integer
+
+    Department:
+      type: object
+      required: [id, hospitalId, name, active, createdAt]
+      properties:
+        id:
+          type: integer
+        hospitalId:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+        headDoctorId:
+          type: integer
+          nullable: true
+        headDoctorName:
+          type: string
+          nullable: true
+        active:
+          type: boolean
+        createdAt:
+          type: string
+
+    DepartmentInput:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        description:
+          type: string
+        headDoctorId:
+          type: integer
+        active:
+          type: boolean
+
+    HospitalDoctor:
+      type: object
+      required: [id, hospitalId, doctorId, doctorName, active, createdAt]
+      properties:
+        id:
+          type: integer
+        hospitalId:
+          type: integer
+        doctorId:
+          type: integer
+        doctorName:
+          type: string
+        doctorEmail:
+          type: string
+          nullable: true
+        specialization:
+          type: string
+          nullable: true
+        department:
+          type: string
+          nullable: true
+        designation:
+          type: string
+          nullable: true
+        active:
+          type: boolean
+        createdAt:
+          type: string
+
+    AssignDoctorInput:
+      type: object
+      required: [doctorId]
+      properties:
+        doctorId:
+          type: integer
+        department:
+          type: string
+        designation:
+          type: string
+
+    AdmissionStatus:
+      type: string
+      enum: [admitted, discharged, transferred]
+
+    PatientAdmission:
+      type: object
+      required: [id, hospitalId, patientId, patientName, ward, admissionReason, admissionDate, status, createdAt]
+      properties:
+        id:
+          type: integer
+        hospitalId:
+          type: integer
+        patientId:
+          type: integer
+        patientName:
+          type: string
+        patientEmail:
+          type: string
+          nullable: true
+        patientBloodType:
+          type: string
+          nullable: true
+        doctorId:
+          type: integer
+          nullable: true
+        doctorName:
+          type: string
+          nullable: true
+        ward:
+          type: string
+        bedNumber:
+          type: string
+          nullable: true
+        admissionReason:
+          type: string
+        admissionDate:
+          type: string
+        dischargeDate:
+          type: string
+          nullable: true
+        status:
+          $ref: "#/components/schemas/AdmissionStatus"
+        notes:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+
+    AdmitPatientInput:
+      type: object
+      required: [patientId, ward, admissionReason, admissionDate]
+      properties:
+        patientId:
+          type: integer
+        doctorId:
+          type: integer
+        ward:
+          type: string
+          minLength: 1
+        bedNumber:
+          type: string
+        admissionReason:
+          type: string
+          minLength: 1
+        admissionDate:
+          type: string
+        notes:
+          type: string
+
+    UpdateAdmissionInput:
+      type: object
+      properties:
+        doctorId:
+          type: integer
+        ward:
+          type: string
+        bedNumber:
+          type: string
+        status:
+          $ref: "#/components/schemas/AdmissionStatus"
+        dischargeDate:
+          type: string
+        notes:
+          type: string
+
+    WardType:
+      type: string
+      enum: [general, icu, emergency, maternity, pediatric, surgical]
+
+    HospitalBed:
+      type: object
+      required: [id, hospitalId, wardType, total, available, updatedAt]
+      properties:
+        id:
+          type: integer
+        hospitalId:
+          type: integer
+        wardType:
+          $ref: "#/components/schemas/WardType"
+        total:
+          type: integer
+        available:
+          type: integer
+        updatedAt:
+          type: string
+
+    UpdateBedInput:
+      type: object
+      required: [total, available]
+      properties:
+        total:
+          type: integer
+        available:
+          type: integer
+
+    EmergencySeverity:
+      type: string
+      enum: [critical, serious, moderate, stable]
+
+    EmergencyStatus:
+      type: string
+      enum: [waiting, in_treatment, admitted, discharged]
+
+    EmergencyIntake:
+      type: object
+      required: [id, hospitalId, patientName, emergencyType, severity, status, createdAt]
+      properties:
+        id:
+          type: integer
+        hospitalId:
+          type: integer
+        patientId:
+          type: integer
+          nullable: true
+        patientName:
+          type: string
+        patientAge:
+          type: integer
+          nullable: true
+        patientPhone:
+          type: string
+          nullable: true
+        emergencyType:
+          type: string
+        severity:
+          $ref: "#/components/schemas/EmergencySeverity"
+        triageNotes:
+          type: string
+          nullable: true
+        status:
+          $ref: "#/components/schemas/EmergencyStatus"
+        admissionId:
+          type: integer
+          nullable: true
+        createdAt:
+          type: string
+
+    EmergencyIntakeInput:
+      type: object
+      required: [patientName, emergencyType, severity]
+      properties:
+        patientId:
+          type: integer
+        patientName:
+          type: string
+          minLength: 1
+        patientAge:
+          type: integer
+        patientPhone:
+          type: string
+        emergencyType:
+          type: string
+          minLength: 1
+        severity:
+          $ref: "#/components/schemas/EmergencySeverity"
+        triageNotes:
+          type: string
+
+    UpdateEmergencyStatusInput:
+      type: object
+      required: [status]
+      properties:
+        status:
+          $ref: "#/components/schemas/EmergencyStatus"
+        triageNotes:
+          type: string
+
+    HospitalAppointment:
+      type: object
+      required: [id, patientId, patientName, doctorName, specialty, appointmentDate, appointmentTime, status, createdAt]
+      properties:
+        id:
+          type: integer
+        patientId:
+          type: integer
+        patientName:
+          type: string
+        doctorId:
+          type: integer
+          nullable: true
+        doctorName:
+          type: string
+        specialty:
+          type: string
+        appointmentDate:
+          type: string
+        appointmentTime:
+          type: string
+        status:
+          $ref: "#/components/schemas/AppointmentStatus"
+        notes:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+
+    HospitalAnalytics:
+      type: object
+      required: [totalBeds, availableBeds, totalIcuBeds, availableIcuBeds, currentAdmissions, totalDoctors, totalDepartments, appointmentsToday, emergenciesToday, totalAdmissionsAllTime]
+      properties:
+        totalBeds:
+          type: integer
+        availableBeds:
+          type: integer
+        totalIcuBeds:
+          type: integer
+        availableIcuBeds:
+          type: integer
+        currentAdmissions:
+          type: integer
+        totalDoctors:
+          type: integer
+        totalDepartments:
+          type: integer
+        appointmentsToday:
+          type: integer
+        emergenciesToday:
+          type: integer
+        totalAdmissionsAllTime:
+          type: integer

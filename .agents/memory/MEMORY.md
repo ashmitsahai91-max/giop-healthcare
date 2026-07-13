@@ -1,0 +1,3 @@
+- [GIOP full-stack auth](giop-auth.md) — JWT (SESSION_SECRET) + bcrypt auth with 7-role enum; users table pushed; lib declarations must be rebuilt after schema changes.
+- [GIOP Doctor Module](giop-doctor-module.md) — Doctor portal complete; mutation/queryKey patterns, JWT payload shape, doctorId FK pattern.
+- [GIOP Hospital Module](giop-hospital-module.md) — Hospital portal complete; status enum casting pattern, hospital_beds auto-init, appointments via hospital_doctors join.

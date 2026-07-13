@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "UnSvFV1KwVbGrfKVCGFVI"
+uri = "file://.local/outputs/Care-Network---GIOP-Healthcare.pptx"
+type = "slides"
+title = "Care Network — GIOP Healthcare (PPTX)"

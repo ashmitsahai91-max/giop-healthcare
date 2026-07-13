@@ -1,0 +1,82 @@
+[
+  {
+    "id": "8f2a1c40-1a11-4b21-9c01-000000000001",
+    "position": 1,
+    "filepath": "src/pages/slides/Title.tsx",
+    "title": "Care Network",
+    "description": "Title slide — GIOP Healthcare platform overview, June 2026, confidential.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "8f2a1c40-1a11-4b21-9c01-000000000002",
+    "position": 2,
+    "filepath": "src/pages/slides/ExecutiveSummary.tsx",
+    "title": "Executive Summary",
+    "description": "Care Network unifies five healthcare verticals into one integrated platform.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "8f2a1c40-1a11-4b21-9c01-000000000003",
+    "position": 3,
+    "filepath": "src/pages/slides/Problem.tsx",
+    "title": "The Problem",
+    "description": "India's healthcare delivery is fragmented across five disconnected stakeholder groups.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "8f2a1c40-1a11-4b21-9c01-000000000004",
+    "position": 4,
+    "filepath": "src/pages/slides/Platform.tsx",
+    "title": "The Platform",
+    "description": "Care Network connects patients, providers, hospitals, labs, and pharmacies on a single platform.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "8f2a1c40-1a11-4b21-9c01-000000000005",
+    "position": 5,
+    "filepath": "src/pages/slides/Dashboards.tsx",
+    "title": "Product Architecture",
+    "description": "Nine specialized dashboards cover every clinical and administrative workflow.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "8f2a1c40-1a11-4b21-9c01-000000000006",
+    "position": 6,
+    "filepath": "src/pages/slides/Roles.tsx",
+    "title": "User Roles",
+    "description": "Eight distinct user roles each have a tailored, role-specific experience.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "8f2a1c40-1a11-4b21-9c01-000000000007",
+    "position": 7,
+    "filepath": "src/pages/slides/PatientJourney.tsx",
+    "title": "Patient Journey",
+    "description": "The patient journey spans booking, consultation, diagnostics, and pharmacy without leaving the platform.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "8f2a1c40-1a11-4b21-9c01-000000000008",
+    "position": 8,
+    "filepath": "src/pages/slides/ProviderCoordination.tsx",
+    "title": "Provider Coordination",
+    "description": "Providers and facilities gain real-time coordination and integrated clinical decision support.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "8f2a1c40-1a11-4b21-9c01-000000000009",
+    "position": 9,
+    "filepath": "src/pages/slides/Roadmap.tsx",
+    "title": "Roadmap",
+    "description": "Phase 1 delivers the full care coordination layer; Phase 2 adds marketplace and analytics.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "8f2a1c40-1a11-4b21-9c01-000000000010",
+    "position": 10,
+    "filepath": "src/pages/slides/NextSteps.tsx",
+    "title": "Next Steps",
+    "description": "Next steps: pilot site selection, regulatory review, and partner onboarding.",
+    "speakerNotes": ""
+  }
+]
